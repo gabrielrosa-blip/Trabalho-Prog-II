@@ -89,4 +89,5 @@ public abstract class  Imovel {
     public List<ClienteProprietario> getProprietarios() {
         return proprietarios;
     }
+
 }

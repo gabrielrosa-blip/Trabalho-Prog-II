@@ -77,9 +77,7 @@ public class ServicoImobiliaria {
         if (cpf == null || cpf.trim().isEmpty()) {
             throw new IllegalArgumentException("CPF do Usuario nao pode ser vazio!");
         }
-        return usuarios.stream()
-                .filter(u -> u.getCpf().equalsIgnoreCase(cpf.trim()))
-                .findFirst();
+        return usuarios.stream().filter(u -> u.getCpf().equalsIgnoreCase(cpf.trim())).findFirst();
     }
 
     public List<Imovel> filtrarPorStatus(StatusImovel status) throws IllegalArgumentException {
