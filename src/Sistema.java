@@ -420,7 +420,7 @@ public class Sistema {
                 ? TipoTransacao.VENDA
                 : TipoTransacao.LOCACAO;
 
-        // Seleção de funcionário
+        // SELEÇÃO DOS FUNCIONÁRIOS
         List<Funcionario> funcionarios = servico.listarFuncionarios();
         Funcionario func;
         if (funcionarios.size() == 1) {
