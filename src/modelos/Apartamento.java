@@ -25,8 +25,10 @@ public class Apartamento  extends ImovelResidencial{
     }
     @Override
     public String exibirDetalhes() {
-        return String.format("Apartamento #%d %s | %dº Andar | " +
-                "Área: %1fm² | %d Quartos | Condomínio: R$ %.2f | Portaria 24h: %s | Valor R$ %.2f | Status: %s",
-                getCodigo(), andar, areaM2, qtdQuartos, valorCondominio, possuiPortaria24h ? "Sim":"Não", getValorSugirido(),getStatusImovel());
+        double condominio = valorCondominio != null ? valorCondominio : 0.0;
+        String portaria = Boolean.TRUE.equals(possuiPortaria24h) ? "Sim" : "Não";
+        return String.format("Apartamento #%d | %dº Andar | " +
+                "Área: %.1fm² | %d Quartos | Condomínio: R$ %.2f | Portaria 24h: %s | Valor R$ %.2f | Status: %s",
+                getCodigo(), andar, areaM2, qtdQuartos, condominio, portaria, getValorSugirido(),getStatusImovel());
     }
 }
