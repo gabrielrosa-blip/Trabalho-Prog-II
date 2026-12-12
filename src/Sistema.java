@@ -15,9 +15,9 @@ import java.util.Scanner;
 import java.util.stream.Collectors;
 
 public class Sistema {
-    private static ServicoImobiliaria servico = new ServicoImobiliaria();
-    private static Scanner scanner = new Scanner(System.in);
-    private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public static ServicoImobiliaria servico = new ServicoImobiliaria();
+    public static Scanner scanner = new Scanner(System.in);
+    public static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public static void main(String[] args) {
         carregarDadosIniciais();
@@ -90,7 +90,7 @@ public class Sistema {
         }
     }
 
-    // === MÉTODOS AUXILIARES DE LEITURA SEGURA ===
+    //MÉTODOS AUXILIARES DE LEITURA SEGURA
     private static int lerInt(String mensagem) {
         while (true) {
             System.out.print(mensagem);
@@ -126,30 +126,57 @@ public class Sistema {
     }
 
     private static Endereco lerEndereco() {
-        System.out.print("Logradouro (Rua/Av): ");
-        String logradouro = scanner.nextLine();
-        System.out.print("Número: ");
-        String numero = scanner.nextLine();
-        System.out.print("Complemento (opcional): ");
-        String complemento = scanner.nextLine();
-        System.out.print("Bairro: ");
-        String bairro = scanner.nextLine();
-        System.out.print("Cidade: ");
-        String cidade = scanner.nextLine();
-        System.out.print("Estado (UF): ");
-        String estado = scanner.nextLine();
-        System.out.print("CEP: ");
-        String cep = scanner.nextLine();
-        return new Endereco(logradouro, numero, complemento, bairro, cidade, estado, cep);
+        System.out.println("Escolha uma opção:");
+        System.out.println("1 - RUA DAS ACÁCIAS| 2 - Av. RONDON PACHECO| 3- Av. JOÃO NAVES| 4 - RUA DOS IPÊS|" +
+                "5 - REGISTRAR NOVO ENDEREÇO");
+        Endereco end1 = new Endereco("Rua das Acácias", "120", "", "Centro", "Uberlândia", "MG", "38400-100");
+        Endereco end2 = new Endereco("Av. Rondon Pacheco", "4500", "Bloco B, Ap 802", "Saraiva", "Uberlândia", "MG", "38408-404");
+        Endereco end3 = new Endereco("Av. João Naves", "2100", "Sala 305", "Santa Mônica", "Uberlândia", "MG", "38408-100");
+        Endereco end4 = new Endereco("Rua dos Ipês", "55", "", "Jardim Karaíba", "Uberlândia", "MG", "38411-120");
+        int opc = scanner.nextInt();
+        try {
+            switch (opc) {
+                case 1:
+                    return end1;
+                case 2:
+                    return end2;
+                case 3:
+                    return end3;
+                case 4:
+                    return end4;
+                case 5:
+                    System.out.print("Logradouro (Rua/Av): ");
+                    String logradouro = scanner.nextLine();
+                    System.out.print("Número: ");
+                    String numero = scanner.nextLine();
+                    System.out.print("Complemento (opcional): ");
+                    String complemento = scanner.nextLine();
+                    System.out.print("Bairro: ");
+                    String bairro = scanner.nextLine();
+                    System.out.print("Cidade: ");
+                    String cidade = scanner.nextLine();
+                    System.out.print("Estado (UF): ");
+                    String estado = scanner.nextLine();
+                    System.out.print("CEP: ");
+                    String cep = scanner.nextLine();
+                    return new Endereco(logradouro, numero, complemento, bairro, cidade, estado, cep);
+                default:
+                    System.out.println("Erro: opção inválida!");
+
+            }
+        } catch (IllegalArgumentException e){
+            System.out.println("Erro: opção inválida!" + e);
+        }
+        return null;
     }
 
     private static List<String> lerTelefones() {
         List<String> telefones = new ArrayList<>();
         System.out.print("Telefone principal: ");
-        telefones.add(scanner.nextLine());
+        telefones.add(scanner.next());
         if (lerBoolean("Deseja adicionar outro telefone?")) {
             System.out.print("Telefone secundário: ");
-            telefones.add(scanner.nextLine());
+            telefones.add(scanner.next());
         }
         return telefones;
     }
@@ -159,7 +186,7 @@ public class Sistema {
         return scanner.nextLine().trim().equalsIgnoreCase("S");
     }
 
-    // === 1. CADASTRO DE CLIENTE PROPRIETÁRIO ===
+    //CADASTRO DE CLIENTE PROPRIETÁRIO
     private static void menuCadastrarProprietario() {
         System.out.println("\n--- Cadastro de Cliente Proprietário ---");
         System.out.print("CPF: ");
@@ -187,7 +214,7 @@ public class Sistema {
         System.out.println("Proprietário " + nome + " cadastrado com sucesso!");
     }
 
-    // === 2. CADASTRO DE CLIENTE USUÁRIO ===
+    //CADASTRO DE CLIENTE USUÁRIO
     private static void menuCadastrarUsuario() {
         System.out.println("\n--- Cadastro de Cliente Usuário (Comprador/Locatário) ---");
         System.out.print("CPF: ");
@@ -239,7 +266,7 @@ public class Sistema {
         System.out.println("Cliente Usuário " + nome + " cadastrado com sucesso!");
     }
 
-    // === 3. CADASTRO DE IMÓVEL ===
+    //CADASTRO DE IMÓVEL
     private static void menuCadastrarImovel() {
         if (servico.listarProprietarios().isEmpty()) {
             System.out.println("Cadastre ao menos um Cliente Proprietário antes de cadastrar um imóvel.");
@@ -351,16 +378,16 @@ public class Sistema {
         System.out.println("Imóvel cadastrado com sucesso! Código gerado: #" + novoImovel.getCodigo());
     }
 
-    // === 7. TRANSAÇÃO USANDO CLIENTES CADASTRADOS ===
+    //TRANSAÇÃO USANDO CLIENTES CADASTRADOS
     private static void menuNovaTransacao() {
         if (servico.listarFuncionarios().isEmpty()) {
             throw new IllegalStateException("Nenhum funcionário cadastrado para intermediar a transação.");
         }
 
         List<Imovel> disponiveis = servico.listarTodosImoveis().stream()
-                .filter(i -> i.getStatusImovel() == StatusImovel.DISPONIVEL_VENDA
-                        || i.getStatusImovel() == StatusImovel.DISPONIVEL_LOCACAO)
-                .collect(Collectors.toList());
+                .filter(i -> i.getStatusImovel() ==
+                        StatusImovel.DISPONIVEL_VENDA || i.getStatusImovel() ==
+                        StatusImovel.DISPONIVEL_LOCACAO).collect(Collectors.toList());
 
         if (disponiveis.isEmpty()) {
             System.out.println("Nenhum imóvel disponível para venda ou locação no momento.");
@@ -393,7 +420,7 @@ public class Sistema {
                 ? TipoTransacao.VENDA
                 : TipoTransacao.LOCACAO;
 
-        // Seleção de funcionário
+        // SELEÇÃO DOS FUNCIONÁRIOS
         List<Funcionario> funcionarios = servico.listarFuncionarios();
         Funcionario func;
         if (funcionarios.size() == 1) {
@@ -469,15 +496,13 @@ public class Sistema {
         CategoriaImovel apartamento = CategoriaImovel.APARTAMENTO;
         CategoriaImovel salaComercial = CategoriaImovel.SALA_COMERICAL;
         CategoriaImovel terreno = CategoriaImovel.TERRENO;
-
         Endereco end1 = new Endereco("Rua das Acácias", "120", "", "Centro", "Uberlândia", "MG", "38400-100");
-        Endereco end2 = new Endereco("Av. Rondon Pacheco", "4500", "Bloco B, Ap 802", "Saraiva", "Uberlândia", "MG", "38408-404");
-        Endereco end3 = new Endereco("Av. João Naves", "2100", "Sala 305", "Santa Mônica", "Uberlândia", "MG", "38408-100");
-        Endereco end4 = new Endereco("Rua dos Ipês", "55", "", "Jardim Karaíba", "Uberlândia", "MG", "38411-120");
 
-        Funcionario func1 = new Funcionario("Ramón Sosa", "28112026", end1, Arrays.asList("94991197003"),
+
+
+        Funcionario RamonSosa = new Funcionario("Ramón Sosa", "28112026", end1, Arrays.asList("94991197003"),
                 "sosaGolDoTitulo@gmail.com", "(88) 55557777", LocalDate.of(2026, 12, 07), "Gerente",
                 8000.0, "Sosa_Heroi4", "gol_52'2T");
-        servico.cadastrarFuncionario(func1);
+        servico.cadastrarFuncionario(RamonSosa);
     }
 }
