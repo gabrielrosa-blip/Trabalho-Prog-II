@@ -30,7 +30,7 @@ public class ServicoImobiliaria {
         if (proprietario.getCpf() == null || proprietario.getCpf().trim().isEmpty()) {
             throw new IllegalArgumentException("CPF nao pode estar em branco!");
         }
-        if (buscarUsuarioPorCpf(proprietario.getCpf()).isPresent()){
+        if (buscarProprietarioPorCpf(proprietario.getCpf()).isPresent()){
             throw new IllegalArgumentException("CPF ja utilizado!");
         }
 
