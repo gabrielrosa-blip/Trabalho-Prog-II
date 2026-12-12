@@ -86,6 +86,7 @@ public class Sistema {
                 }
             } catch (Exception e) {
                 System.out.println("Erro na operação: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }
@@ -126,15 +127,14 @@ public class Sistema {
     }
 
     private static Endereco lerEndereco() {
-        System.out.println("Escolha uma opção:");
-        System.out.println("1 - RUA DAS ACÁCIAS| 2 - Av. RONDON PACHECO| 3- Av. JOÃO NAVES| 4 - RUA DOS IPÊS|" +
-                "5 - REGISTRAR NOVO ENDEREÇO");
         Endereco end1 = new Endereco("Rua das Acácias", "120", "", "Centro", "Uberlândia", "MG", "38400-100");
         Endereco end2 = new Endereco("Av. Rondon Pacheco", "4500", "Bloco B, Ap 802", "Saraiva", "Uberlândia", "MG", "38408-404");
         Endereco end3 = new Endereco("Av. João Naves", "2100", "Sala 305", "Santa Mônica", "Uberlândia", "MG", "38408-100");
         Endereco end4 = new Endereco("Rua dos Ipês", "55", "", "Jardim Karaíba", "Uberlândia", "MG", "38411-120");
-        int opc = scanner.nextInt();
-        try {
+        while(true) {
+            System.out.println("Escolha uma opção:");
+            System.out.println("1 - RUA DAS ACÁCIAS| 2 - Av. RONDON PACHECO| 3- Av. JOÃO NAVES| 4 - RUA DOS IPÊS| 5 - REGISTRAR NOVO ENDEREÇO");
+            int opc = lerInt("Opção: ");
             switch (opc) {
                 case 1:
                     return end1;
@@ -164,19 +164,26 @@ public class Sistema {
                     System.out.println("Erro: opção inválida!");
 
             }
-        } catch (IllegalArgumentException e){
-            System.out.println("Erro: opção inválida!" + e);
         }
-        return null;
     }
 
     private static List<String> lerTelefones() {
         List<String> telefones = new ArrayList<>();
-        System.out.print("Telefone principal: ");
-        telefones.add(scanner.next());
+        while(true) {
+            System.out.print("Telefone principal: ");
+            String principal = scanner.nextLine().trim();
+            if(!principal.isEmpty()){
+                telefones.add(principal);
+                break;
+            }
+            System.out.println("O telefone principal não pode ficar em branco");
+        }
         if (lerBoolean("Deseja adicionar outro telefone?")) {
             System.out.print("Telefone secundário: ");
-            telefones.add(scanner.next());
+            String secundario = scanner.nextLine().trim();
+            if(!secundario.isEmpty()){
+                telefones.add(secundario);
+            }
         }
         return telefones;
     }
@@ -186,11 +193,41 @@ public class Sistema {
         return scanner.nextLine().trim().equalsIgnoreCase("S");
     }
 
+    private static String lerCpf(String mensagem){
+        while(true) {
+            System.out.println(mensagem);
+            String limpo = scanner.nextLine().trim();
+
+            if (!limpo.matches("\\d{11}")) {
+                System.out.println("CPF inválido: digite apenas os 11 números, sem pontos ou traços.");
+                continue;
+            }
+
+            if (limpo.matches("(\\d)\\1{10}")) {
+                System.out.println("CPF inválido: sequência de dígitos repetidos.");
+                continue;
+            }
+
+            return limpo;
+        }
+    }
+
+    private static String formatarCpf(String cpf){
+        if (cpf == null) {
+            return "";
+        }
+        String limpo = cpf.trim();
+        if (!limpo.matches("\\d{11}")) {
+            return cpf;
+        }
+        return limpo.replaceFirst("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+    }
+
     //CADASTRO DE CLIENTE PROPRIETÁRIO
     private static void menuCadastrarProprietario() {
         System.out.println("\n--- Cadastro de Cliente Proprietário ---");
-        System.out.print("CPF: ");
-        String cpf = scanner.nextLine().trim();
+
+        String cpf = lerCpf("CPF: ");
 
         if (servico.buscarProprietarioPorCpf(cpf).isPresent()) {
             throw new IllegalArgumentException("Já existe um proprietário cadastrado com este CPF.");
@@ -217,8 +254,8 @@ public class Sistema {
     //CADASTRO DE CLIENTE USUÁRIO
     private static void menuCadastrarUsuario() {
         System.out.println("\n--- Cadastro de Cliente Usuário (Comprador/Locatário) ---");
-        System.out.print("CPF: ");
-        String cpf = scanner.nextLine().trim();
+
+        String cpf = lerCpf("CPF: ");
 
         if (servico.buscarUsuarioPorCpf(cpf).isPresent()) {
             throw new IllegalArgumentException("Já existe um cliente usuário cadastrado com este CPF.");
@@ -243,8 +280,9 @@ public class Sistema {
             System.out.println(">> Dados do Fiador:");
             System.out.print("Nome do Fiador: ");
             String nomeFiador = scanner.nextLine();
-            System.out.print("CPF do Fiador: ");
-            String cpfFiador = scanner.nextLine();
+
+            String cpfFiador = lerCpf("CPF do Fiador: ");
+
             System.out.print("Telefone do Fiador: ");
             String telFiador = scanner.nextLine();
             double rendaFiador = lerDouble("Renda Mensal do Fiador (R$): ");
@@ -275,10 +313,9 @@ public class Sistema {
 
         System.out.println("\n--- Cadastro de Imóvel ---");
         System.out.println("Proprietários disponíveis:");
-        servico.listarProprietarios().forEach(p -> System.out.println("- " + p.getNome() + " (CPF: " + p.getCpf() + ")"));
+        servico.listarProprietarios().forEach(p -> System.out.println("- " + p.getNome() + " (CPF: " + formatarCpf(p.getCpf()) + ")"));
 
-        System.out.print("Informe o CPF do Proprietário principal: ");
-        String cpfProp = scanner.nextLine().trim();
+        String cpfProp = lerCpf("Informe o CPF do Proprietário principal: ");
         ClienteProprietario propPrincipal = servico.buscarProprietarioPorCpf(cpfProp)
                 .orElseThrow(() -> new IllegalArgumentException("Proprietário não encontrado com o CPF informado."));
 
@@ -367,8 +404,9 @@ public class Sistema {
         }
 
         while (lerBoolean("Deseja vincular outro proprietário a este imóvel?")) {
-            System.out.print("CPF do co-proprietário: ");
-            String cpfCoProp = scanner.nextLine().trim();
+
+            String cpfCoProp = lerCpf("CPF do co-proprietário: ");
+
             ClienteProprietario coProp = servico.buscarProprietarioPorCpf(cpfCoProp)
                     .orElseThrow(() -> new IllegalArgumentException("Co-proprietário não encontrado."));
             novoImovel.adicionarProprietario(coProp);
@@ -409,10 +447,10 @@ public class Sistema {
         }
 
         System.out.println("Clientes Usuários cadastrados:");
-        servico.listarUsuarios().forEach(u -> System.out.println("- " + u.getNome() + " (CPF: " + u.getCpf() + ")"));
+        servico.listarUsuarios().forEach(u -> System.out.println("- " + u.getNome() + " (CPF: " + formatarCpf(u.getCpf()) + ")"));
 
-        System.out.print("Informe o CPF do Cliente Usuário: ");
-        String cpfCliente = scanner.nextLine().trim();
+
+        String cpfCliente = lerCpf("Informe o CPF do Cliente Usuário: ");
         ClienteUsuario cliente = servico.buscarUsuarioPorCpf(cpfCliente)
                 .orElseThrow(() -> new IllegalArgumentException("Cliente Usuário não encontrado. Cadastre-o na opção 2."));
 
@@ -424,7 +462,7 @@ public class Sistema {
         List<Funcionario> funcionarios = servico.listarFuncionarios();
         Funcionario func;
         if (funcionarios.size() == 1) {
-            func = funcionarios.get(0);
+            func = funcionarios.getFirst();
         } else {
             System.out.println("Corretores disponíveis:");
             for (int i = 0; i < funcionarios.size(); i++) {
@@ -441,25 +479,25 @@ public class Sistema {
         double valorImobiliaria = valorReal * (tipo == TipoTransacao.VENDA ? 0.06 : 0.10);
         double comissao = valorImobiliaria * 0.50;
 
-        int pgtoOp = lerInt("Forma de Pagamento: 1-PIX | 2-TRANSFERÊNCIA | 3-CARTÃO | 4-BOLETO | 5-FINANCIAMENTO: ");
+        int opcaoPagamento = lerInt("Forma de Pagamento: 1-PIX | 2-TRANSFERÊNCIA | 3-CARTÃO | 4-BOLETO | 5-FINANCIAMENTO: ");
         FormaPagamento[] formas = FormaPagamento.values();
-        if (pgtoOp < 1 || pgtoOp > formas.length) {
+        if (opcaoPagamento < 1 || opcaoPagamento > formas.length) {
             throw new IllegalArgumentException("Forma de pagamento inválida.");
         }
-        FormaPagamento formaPagamento = formas[pgtoOp - 1];
+        FormaPagamento formaPagamento = formas[opcaoPagamento - 1];
 
-        Transacao nova = new Transacao(34 ,tipo, LocalDate.now(), imovel, cliente, func, valorReal, valorImobiliaria, comissao, formaPagamento);
+        Transacao nova = new Transacao(tipo, LocalDate.now(), imovel, cliente, func, valorReal, valorImobiliaria, comissao, formaPagamento);
         servico.registrarTransacao(nova);
         System.out.println("Transação registrada com sucesso!\n" + nova);
     }
 
     private static void menuFiltroStatus() {
-        int op = lerInt("Status disponíveis: 1-DISPONIVEL_VENDA | 2-DISPONIVEL_LOCACAO | 3-VENDIDO | 4-LOCADO: ");
+        int opcao = lerInt("Status disponíveis: 1-DISPONIVEL_VENDA | 2-DISPONIVEL_LOCACAO | 3-VENDIDO | 4-LOCADO: ");
         StatusImovel[] statuses = StatusImovel.values();
-        if (op < 1 || op > statuses.length) {
+        if (opcao < 1 || opcao > statuses.length) {
             throw new IllegalArgumentException("Opção de status inválida.");
         }
-        StatusImovel status = statuses[op - 1];
+        StatusImovel status = statuses[opcao - 1];
         List<Imovel> filtrados = servico.filtrarPorStatus(status);
         if (filtrados.isEmpty()) {
             System.out.println("Nenhum imóvel encontrado.");
@@ -492,17 +530,25 @@ public class Sistema {
     }
 
     private static void carregarDadosIniciais() {
-        CategoriaImovel casa = CategoriaImovel.CASA;
-        CategoriaImovel apartamento = CategoriaImovel.APARTAMENTO;
-        CategoriaImovel salaComercial = CategoriaImovel.SALA_COMERICAL;
-        CategoriaImovel terreno = CategoriaImovel.TERRENO;
+
         Endereco end1 = new Endereco("Rua das Acácias", "120", "", "Centro", "Uberlândia", "MG", "38400-100");
 
+        Funcionario ramonSosa = new Funcionario(
+                "Ramón Sosa", "12345678901", end1, Arrays.asList("94991197003"),
+                "sosaGolDoTitulo@gmail.com", "(88) 55557777", LocalDate.of(2026, 12, 7),
+                "Gerente", 8000.0, "Sosa_Heroi4", "gol_52'2T"
+        );
+        servico.cadastrarFuncionario(ramonSosa);
 
+        ClienteProprietario propTeste = new ClienteProprietario(
+                "Proprietário Teste", "98765432100", end1, Arrays.asList("94999999999"),
+                "prop@teste.com", "M", "Solteiro", "Autônomo"
+        );
+        servico.cadastrarProprietario(propTeste);
 
-        Funcionario RamonSosa = new Funcionario("Ramón Sosa", "28112026", end1, Arrays.asList("94991197003"),
-                "sosaGolDoTitulo@gmail.com", "(88) 55557777", LocalDate.of(2026, 12, 07), "Gerente",
-                8000.0, "Sosa_Heroi4", "gol_52'2T");
-        servico.cadastrarFuncionario(RamonSosa);
+        servico.cadastrarImovel(new Casa(
+                StatusImovel.DISPONIVEL_VENDA, LocalDate.of(2020, 5, 10), LocalDate.now(),
+                end1, 350000.0, propTeste, 3, 1, 1, 1, 2, 180.0, true, "Casa de teste"
+        ));
     }
 }
