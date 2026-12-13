@@ -508,8 +508,7 @@ public class Sistema {
 
     private static void menuFiltroBairro() {
         System.out.print("Digite o nome do bairro: ");
-        String bairro = scanner.nextLine();
-        List<Imovel> filtrados = servico.filtrarPorBairro(bairro);
+        List<Imovel> filtrados = servico.filtrarPorBairro(scanner.nextLine());
         if (filtrados.isEmpty()) {
             System.out.println("Nenhum imóvel encontrado neste bairro.");
         } else {
