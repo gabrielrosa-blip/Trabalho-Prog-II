@@ -2,6 +2,7 @@ package servico;
 
 import enums.CategoriaImovel;
 import enums.StatusImovel;
+import excecoes.CpfDuplicadoException;
 import modelos.*;
 
 import java.util.ArrayList;
@@ -30,8 +31,8 @@ public class ServicoImobiliaria {
         if (proprietario.getCpf() == null || proprietario.getCpf().trim().isEmpty()) {
             throw new IllegalArgumentException("CPF nao pode estar em branco!");
         }
-        if (buscarUsuarioPorCpf(proprietario.getCpf()).isPresent()){
-            throw new IllegalArgumentException("CPF ja utilizado!");
+        if (buscarProprietarioPorCpf(proprietario.getCpf()).isPresent()) {
+            throw new CpfDuplicadoException("CPF ja utilizado!");
         }
 
         proprietarios.add(proprietario);
@@ -45,7 +46,7 @@ public class ServicoImobiliaria {
             throw new IllegalArgumentException("CPF do usuario nao pode ser vazio!");
         }
         if (buscarUsuarioPorCpf(usuario.getCpf()).isPresent()) {
-            throw new IllegalArgumentException("Ja existe um usuario com esse CPF!");
+            throw new CpfDuplicadoException("Ja existe um usuario com esse CPF!");
         }
         usuarios.add(usuario);
     }
@@ -116,6 +117,7 @@ public class ServicoImobiliaria {
     public List<ClienteProprietario> listarProprietarios() {
         return proprietarios;
     }
+
     public List<ClienteUsuario> listarUsuarios() {
         return usuarios;
     }
@@ -128,5 +130,3 @@ public class ServicoImobiliaria {
         return funcionarios;
     }
 }
-
-

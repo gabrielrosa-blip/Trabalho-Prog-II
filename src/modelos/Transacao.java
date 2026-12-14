@@ -3,6 +3,8 @@ package modelos;
 import enums.FormaPagamento;
 import enums.StatusImovel;
 import enums.TipoTransacao;
+import excecoes.ImovelIndisponivelException;
+import excecoes.TransacaoInvalidaException;
 
 import java.time.LocalDate;
 
@@ -23,7 +25,7 @@ public class Transacao {
     public Transacao(int numeroContrato, TipoTransacao tipoTransacao, LocalDate dataTransacao,  Imovel imovel,
                      ClienteUsuario clienteUsuario, Funcionario funcionario, double valorReal, double valorImobiliaria,
                      double comissaoFuncionario, FormaPagamento formaPagamento) {
-        validarTransacao(tipoTransacao, imovel, clienteUsuario);
+        validarTransacao(tipoTransacao, imovel, clienteUsuario, funcionario);
 
         this.numeroContrato = numeroContrato;
         this.tipoTransacao = tipoTransacao;
@@ -39,16 +41,20 @@ public class Transacao {
         efetivar();
     }
 
-    private void validarTransacao(TipoTransacao tipoTransacao, Imovel imovel, ClienteUsuario clienteUsuario){
+    private void validarTransacao(TipoTransacao tipoTransacao, Imovel imovel, ClienteUsuario clienteUsuario,
+                                  Funcionario funcionario){
+        if(tipoTransacao == null || imovel == null || clienteUsuario == null || funcionario == null){
+            throw new IllegalArgumentException("Tipo, imóvel, cliente e funcionário são obrigatórios.");
+        }
         if(tipoTransacao == TipoTransacao.VENDA && imovel.getStatusImovel() != StatusImovel.DISPONIVEL_VENDA){
-            throw new IllegalArgumentException("Imóvel não está disponível para venda.");
+            throw new ImovelIndisponivelException("Imóvel não está disponível para venda.");
         }
         if(tipoTransacao == TipoTransacao.LOCACAO){
             if(imovel.getStatusImovel() != StatusImovel.DISPONIVEL_LOCACAO){
-                throw new IllegalArgumentException("Imóvel não está disponível para locação.");
+                throw new ImovelIndisponivelException("Imóvel não está disponível para locação.");
             }
             if(!clienteUsuario.validarRequisitosLocacao()){
-                throw new IllegalArgumentException("Locação negada: o cliente usuário precisa de pelo menos 1 fiador e 2 inidicações");
+                throw new TransacaoInvalidaException("Locação negada: o cliente usuário precisa de pelo menos 1 fiador e 2 indicações.");
             }
         }
     }
