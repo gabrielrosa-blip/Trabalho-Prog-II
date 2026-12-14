@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Collectors;
+import excecoes.CpfDuplicadoException;
 
 public class Sistema {
     public static ServicoImobiliaria servico = new ServicoImobiliaria();
@@ -86,7 +87,6 @@ public class Sistema {
                 }
             } catch (Exception e) {
                 System.out.println("Erro na operação: " + e.getMessage());
-                e.printStackTrace();
             }
         }
     }
@@ -105,12 +105,16 @@ public class Sistema {
 
     private static double lerDouble(String mensagem) {
         while (true) {
-            System.out.print(mensagem);
+            IO.print(mensagem);
             try {
                 String valorStr = scanner.nextLine().trim().replace(",", ".");
-                return Double.parseDouble(valorStr);
+                double valor = Double.parseDouble(valorStr);
+                if (valor >= 0) {
+                    return valor;
+                }
+                IO.println("O valor não pode ser negativo.");
             } catch (NumberFormatException e) {
-                System.out.println("Valor inválido. Digite um número (ex: 1500.00).");
+                IO.println("Valor invalido, insira um valor positivo");
             }
         }
     }
@@ -230,7 +234,7 @@ public class Sistema {
         String cpf = lerCpf("CPF: ");
 
         if (servico.buscarProprietarioPorCpf(cpf).isPresent()) {
-            throw new IllegalArgumentException("Já existe um proprietário cadastrado com este CPF.");
+            throw new CpfDuplicadoException("Já existe um proprietário cadastrado com este CPF.");
         }
 
         System.out.print("Nome completo: ");
@@ -258,7 +262,7 @@ public class Sistema {
         String cpf = lerCpf("CPF: ");
 
         if (servico.buscarUsuarioPorCpf(cpf).isPresent()) {
-            throw new IllegalArgumentException("Já existe um cliente usuário cadastrado com este CPF.");
+            throw new CpfDuplicadoException("Já existe um cliente usuário cadastrado com este CPF.");
         }
 
         System.out.print("Nome completo: ");
@@ -403,6 +407,7 @@ public class Sistema {
             }
         }
 
+        servico.cadastrarImovel(novoImovel);
         while (lerBoolean("Deseja vincular outro proprietário a este imóvel?")) {
 
             String cpfCoProp = lerCpf("CPF do co-proprietário: ");
@@ -412,7 +417,6 @@ public class Sistema {
             novoImovel.adicionarProprietario(coProp);
         }
 
-        servico.cadastrarImovel(novoImovel);
         System.out.println("Imóvel cadastrado com sucesso! Código gerado: #" + novoImovel.getCodigo());
     }
 
