@@ -21,9 +21,6 @@ public class Endereco {
         this.cep = cep;
     }
 
-    public String getCidade() {
-        return cidade;
-    }
     public String getBairro() {
         return bairro;
     }

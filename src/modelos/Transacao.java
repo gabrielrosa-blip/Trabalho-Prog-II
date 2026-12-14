@@ -22,12 +22,12 @@ public class Transacao {
     private double comissaoFuncionario;
     private FormaPagamento formaPagamento;
 
-    public Transacao(int numeroContrato, TipoTransacao tipoTransacao, LocalDate dataTransacao,  Imovel imovel,
+    public Transacao(TipoTransacao tipoTransacao, LocalDate dataTransacao,  Imovel imovel,
                      ClienteUsuario clienteUsuario, Funcionario funcionario, double valorReal, double valorImobiliaria,
                      double comissaoFuncionario, FormaPagamento formaPagamento) {
         validarTransacao(tipoTransacao, imovel, clienteUsuario, funcionario);
 
-        this.numeroContrato = numeroContrato;
+        this.numeroContrato = sequenciaContrato++;
         this.tipoTransacao = tipoTransacao;
         this.dataTransacao = dataTransacao;
         this.imovel = imovel;

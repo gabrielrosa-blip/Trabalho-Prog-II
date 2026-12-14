@@ -26,7 +26,7 @@ public class Terreno extends Imovel {
     }
     @Override
     public String exibirDetalhes() {
-        return String.format("Terreno #%d %s | Área: %.1f² | Aclive/Declive: %s | Valor: R$ %.2f | Status: %s" + getCodigo(),
+        return String.format("Terreno #%d %s | Área: %.1fm² (%.1fm x %.1fm) | Aclive/Declive: %s | Valor: R$ %.2f | Status: %s", getCodigo(),
                 getEndereco(), areaM2, largura, comprimento, possuiAcliveDeclive ? "Sim":"Não", getValorSugirido(),getStatusImovel());
     }
 }
