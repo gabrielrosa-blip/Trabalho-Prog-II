@@ -419,11 +419,26 @@ public class Sistema {
         servico.cadastrarImovel(novoImovel);
         while (lerBoolean("Deseja vincular outro proprietário a este imóvel?")) {
 
+            IO.println("Proprietários disponíveis:");
+            servico.listarProprietarios().forEach(p -> IO.println("- " + p.getNome() + " (CPF: " + formatarCpf(p.getCpf()) + ")"));
+
+
             String cpfCoProp = lerCpf("CPF do co-proprietário: ");
+
+            if(cpfCoProp.equals(cpfProp)){
+                IO.println("Não é possivel colocar proprietário como co-proprietário");
+            }
 
             ClienteProprietario coProp = servico.buscarProprietarioPorCpf(cpfCoProp)
                     .orElseThrow(() -> new IllegalArgumentException("Co-proprietário não encontrado."));
+
+            if (novoImovel.getProprietarios().contains(coProp)) {
+                IO.println("Este co-proprietário já está vinculado a este imóvel.");
+                continue;
+            }
+
             novoImovel.adicionarProprietario(coProp);
+            IO.println("Co-proprietário " + coProp.getNome() + " vinculado com sucesso!");
         }
 
         IO.println("Imóvel cadastrado com sucesso! Código gerado: #" + novoImovel.getCodigo());
