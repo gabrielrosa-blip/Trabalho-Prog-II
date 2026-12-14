@@ -327,16 +327,19 @@ public class Sistema {
             throw new IllegalArgumentException("Categoria de imóvel inválida.");
         }
 
-        int statusOp = lerInt("Finalidade: 1-DISPONÍVEL PARA VENDA | 2-DISPONÍVEL PARA LOCAÇÃO: ");
         StatusImovel status;
-        if (statusOp == 1) {
-            status = StatusImovel.DISPONIVEL_VENDA;
-        } else if (statusOp == 2) {
-            status = StatusImovel.DISPONIVEL_LOCACAO;
-        } else {
-            throw new IllegalArgumentException("Finalidade inválida. Escolha 1 ou 2.");
+        while(true) {
+            int statusOp = lerInt("Finalidade: 1-DISPONÍVEL PARA VENDA | 2-DISPONÍVEL PARA LOCAÇÃO: ");
+            if (statusOp == 1) {
+                status = StatusImovel.DISPONIVEL_VENDA;
+                break;
+            } else if (statusOp == 2) {
+                status = StatusImovel.DISPONIVEL_LOCACAO;
+                break;
+            } else {
+                System.out.println("Finalidade inválida. Escolha 1 ou 2.");
+            }
         }
-
         LocalDate dataConstrucao = lerData("Data de construção (dd/MM/yyyy): ");
         LocalDate dataDisponibilizacao = LocalDate.now();
 
