@@ -346,7 +346,14 @@ public class Sistema {
         IO.println(">> Endereço do Imóvel:");
         Endereco enderecoImovel = lerEndereco();
 
-        double valorSugerido = lerDouble("Valor sugerido (venda ou aluguel) (R$): ");
+        String finalidade;
+
+        if(status == StatusImovel.DISPONIVEL_VENDA)
+            finalidade = "venda";
+        else
+            finalidade = "aluguel";
+
+        double valorSugerido = lerDouble("Valor sugerido ("+finalidade+") (R$): ");
 
         Imovel novoImovel = null;
 
