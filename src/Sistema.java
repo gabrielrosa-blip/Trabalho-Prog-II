@@ -427,6 +427,7 @@ public class Sistema {
 
             if(cpfCoProp.equals(cpfProp)){
                 IO.println("Não é possivel colocar proprietário como co-proprietário");
+                continue;
             }
 
             ClienteProprietario coProp = servico.buscarProprietarioPorCpf(cpfCoProp)
