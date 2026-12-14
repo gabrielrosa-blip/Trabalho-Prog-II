@@ -22,7 +22,11 @@ public class SalaComercial extends Imovel{
 
     @Override
     public String exibirDetalhes(){
-        return String.format("[SALA COMERCIAL #%d] %s | Área: %.1fm | %d Cômodos | %d Banheiros | Valor: R$ %.2f | Status: %s",
-                getCodigo(), getEndereco(), areaM2, qtdComodos, qtdBanheiros, getValorSugirido(), getStatusImovel());
+        return "[SALA COMERCIAL #" + getCodigo() + "] " + getEndereco()
+                + " | Área: " + areaM2 + "m²"
+                + " | " + qtdComodos + " Cômodos"
+                + " | " + qtdBanheiros + " Banheiros"
+                + " | Valor: R$ " + getValorSugirido()
+                + " | Status: " + getStatusImovel();
     }
 }

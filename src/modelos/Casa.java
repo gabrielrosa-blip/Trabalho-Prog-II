@@ -18,7 +18,12 @@ public class Casa extends ImovelResidencial {
 
     @Override
     public String exibirDetalhes(){
-        return String.format("[CASA #%d] %s | Área: %.1fm² | %d Quartos (%d suítes) | %d Vagas | Valor Sugerido: R$ %.2f | Status: %s | Obs: %s",
-                getCodigo(), getEndereco(), areaM2, qtdQuartos, qtdSuites, vagasGaragem, getValorSugirido(), getStatusImovel(), descricao);
+        return "[CASA #" + getCodigo() + "] " + getEndereco()
+                + " | Área: " + areaM2 + "m²"
+                + " | " + qtdQuartos + " Quartos (" + qtdSuites + " suítes)"
+                + " | " + vagasGaragem + " Vagas"
+                + " | Valor Sugerido: R$ " + getValorSugirido()
+                + " | Status: " + getStatusImovel()
+                + " | Obs: " + descricao;
     }
 }

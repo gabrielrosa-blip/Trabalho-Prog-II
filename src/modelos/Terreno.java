@@ -22,12 +22,19 @@ public class Terreno extends Imovel {
         this.largura = largura;
         this.comprimento = comprimento;
         this.possuiAcliveDeclive = possuiAcliveDeclive;
-
     }
+
     @Override
     public String exibirDetalhes() {
-        return String.format("Terreno #%d %s | Área: %.1fm² (%.1fm x %.1fm) | Aclive/Declive: %s | Valor: R$ %.2f | Status: %s", getCodigo(),
-                getEndereco(), areaM2, largura, comprimento, possuiAcliveDeclive ? "Sim":"Não", getValorSugirido(),getStatusImovel());
+        String aclive = "Não";
+        if (possuiAcliveDeclive != null && possuiAcliveDeclive) {
+            aclive = "Sim";
+        }
+
+        return "Terreno #" + getCodigo() + " " + getEndereco()
+                + " | Área: " + areaM2 + "m² (" + largura + "m x " + comprimento + "m)"
+                + " | Aclive/Declive: " + aclive
+                + " | Valor: R$ " + getValorSugirido()
+                + " | Status: " + getStatusImovel();
     }
 }
-

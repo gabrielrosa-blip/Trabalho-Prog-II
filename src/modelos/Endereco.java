@@ -27,7 +27,12 @@ public class Endereco {
 
     @Override
     public String toString(){
-        return logradouro + ", " + numero + (complemento != null && !complemento.isEmpty() ? ", " +
-                complemento : "(" + complemento + ") " + bairro + ", " + cidade + "/" + estado + "-" + cep);
+        String texto = logradouro + ", " + numero;
+
+        if (complemento != null && !complemento.isEmpty()) {
+            texto = texto + " (" + complemento + ")";
+        }
+
+        return texto + ", " + bairro + ", " + cidade + "/" + estado + " - " + cep;
     }
 }

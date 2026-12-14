@@ -60,7 +60,11 @@ public class Transacao {
     }
 
     public void efetivar(){
-        imovel.setStatusImovel(tipoTransacao == TipoTransacao.VENDA ? StatusImovel.VENDIDO : StatusImovel.LOCADO);
+        if (tipoTransacao == TipoTransacao.VENDA) {
+            imovel.setStatusImovel(StatusImovel.VENDIDO);
+        } else {
+            imovel.setStatusImovel(StatusImovel.LOCADO);
+        }
         imovel.setDataFechamento(dataTransacao);
         funcionario.registrarTransacao(this);
     }
@@ -68,15 +72,20 @@ public class Transacao {
     public int getNumeroContrato(){
         return numeroContrato;
     }
+
     public double getComissaoFuncionario() {
         return comissaoFuncionario;
     }
 
     @Override
     public String toString(){
-        return String.format("Contrato #%d [%s] | Data: %s | Imóvel #%d (%s) | Cliente: %s | Corretor: %s | Valor Real: R$ %.2f (Imobiliária: R$ %.2f / Comissão: R$ %.2f) | Pgto: %s",
-                numeroContrato, tipoTransacao, dataTransacao, imovel.getCodigo(), imovel.getCategoriaImovel(),
-                clienteUsuario.getNome(), funcionario.getNome(), valorReal, valorImobiliaria, comissaoFuncionario, formaPagamento);
+        return "Contrato #" + numeroContrato + " [" + tipoTransacao + "]"
+                + " | Data: " + dataTransacao
+                + " | Imóvel #" + imovel.getCodigo() + " (" + imovel.getCategoriaImovel() + ")"
+                + " | Cliente: " + clienteUsuario.getNome()
+                + " | Corretor: " + funcionario.getNome()
+                + " | Valor Real: R$ " + valorReal
+                + " (Imobiliária: R$ " + valorImobiliaria + " / Comissão: R$ " + comissaoFuncionario + ")"
+                + " | Pgto: " + formaPagamento;
     }
-
 }
